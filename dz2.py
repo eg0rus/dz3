@@ -1,10 +1,16 @@
 import pygame
+import random
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 clock = pygame.time.Clock()
 player = pygame.Vector2(400, 500)
 running = True
+score = 0
+coins = []
+for i in range(5):
+    coin = pygame.Vector2(random.randint(20, 780), random.randint(20, 580))
+    coins.append(coin)
 
 while running:
     dt = clock.tick(60) / 1000
@@ -18,7 +24,16 @@ while running:
     if keys[pygame.K_s]: player.y += 300 * dt
     player.x = max(20, min(780, player.x))
     player.y = max(20, min(580, player.y))
+    for coin in coins[:]:
+        if (player - coin).length() < 30:
+            coins.remove(coin)
+            score += 1
+            new_coin = pygame.Vector2(random.randint(20, 780), random.randint(20, 580))
+            coins.append(new_coin)
+            print(score)
     screen.fill((0, 0, 0))
+    for coin in coins:
+        pygame.draw.circle(screen, (255, 215, 0), (int(coin.x), int(coin.y)), 15)
     pygame.draw.circle(screen, (0, 255, 0), (int(player.x), int(player.y)), 20)
     pygame.display.flip()
 pygame.quit()
