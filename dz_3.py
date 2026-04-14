@@ -1,15 +1,17 @@
 import pygame
 import random
+import math
 
 pygame.init()
 screen = pygame.display.set_mode((800, 800))
 clock = pygame.time.Clock()
 
-# Замена примитива персонажа на изображение
+
 player_img = pygame.image.load("images\\n1234.png")
 player_img = pygame.transform.scale(player_img, (75, 75))
 player_pos = pygame.Vector2(400, 500)
-player_rect = player_img.get_rect(center=(player_pos.x, player_pos.y))
+player_angle = 0
+player_rotated = player_img
 
 money_img = pygame.image.load("images\\money.png")
 money_img = pygame.transform.scale(money_img, (30, 30))
@@ -38,19 +40,40 @@ while running:
             running = False
 
     keys = pygame.key.get_pressed()
+    move_x = 0
+    move_y = 0
 
     if keys[pygame.K_a]:
-        player_pos.x -= 300 * dt
+        move_x = -300
+        player_angle = 180
     if keys[pygame.K_d]:
-        player_pos.x += 300 * dt
+        move_x = 300
+        player_angle = 0
     if keys[pygame.K_w]:
-        player_pos.y -= 300 * dt
+        move_y = -300
+        player_angle = 90
     if keys[pygame.K_s]:
-        player_pos.y += 300 * dt
+        move_y = 300
+        player_angle = 270
+
+    if move_x != 0 and move_y != 0:
+        move_x = move_x * 0.707
+        move_y = move_y * 0.707
+        if move_x > 0 and move_y < 0:
+            player_angle = 45
+        elif move_x > 0 and move_y > 0:
+            player_angle = 315
+        elif move_x < 0 and move_y < 0:
+            player_angle = 135
+        elif move_x < 0 and move_y > 0:
+            player_angle = 225
+
+    player_pos.x += move_x * dt
+    player_pos.y += move_y * dt
+    player_rotated = pygame.transform.rotate(player_img, -player_angle)
 
     player_pos.x = max(20, min(780, player_pos.x))
     player_pos.y = max(20, min(780, player_pos.y))
-    player_rect.center = (player_pos.x, player_pos.y)
 
     enemy_direction = player_pos - enemy_pos
     if enemy_direction.length() > 0:
@@ -71,7 +94,8 @@ while running:
     for coin in coins:
         screen.blit(money_img, (int(coin.x) - 15, int(coin.y) - 15))
 
-    screen.blit(player_img, player_rect)
+    rotated_rect = player_rotated.get_rect(center=(player_pos.x, player_pos.y))
+    screen.blit(player_rotated, rotated_rect)
     screen.blit(enemy_img, (int(enemy_pos.x) - 35, int(enemy_pos.y) - 35))
 
     pygame.display.flip()
